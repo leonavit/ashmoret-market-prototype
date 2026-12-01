@@ -7365,8 +7365,11 @@
   var adDefaults = { ...Object.fromEntries(adSlots.map((slot) => [adKey(slot.id), slot.enabled])), adTimers: false };
   var defaults = { header: "v2", hero: "v4", heroEffect: "v2", categories: "v2", featured: "v1", banners: "v2", mobileMenu: "v2", mobileCarousel: "v2", railCols: "6", listingCols: "5", suppliers: "v1", palette: "v3", logo: "v1", wideHeader: true, listingCenter: true, ...adDefaults };
   var logos = {
-    v1: { src: "assets/images/brand/logo-market-en-v1.png?v=2", width: 1024, height: 218 },
-    v6: { src: "assets/images/brand/logo-market-en-v6.png?v=8", width: 1024, height: 212 }
+    v1: { src: "assets/images/brand/logo-market-en-v1.png?v=3", width: 800, height: 217 },
+    v6: { src: "assets/images/brand/logo-market-en-v6.png?v=8", width: 1024, height: 212 },
+    v7: { src: "assets/images/brand/logo-market-en-v7.png?v=1", width: 1024, height: 216 },
+    v8: { src: "assets/images/brand/logo-market-en-v8.png?v=1", width: 1024, height: 214 },
+    v9: { src: "assets/images/brand/logo-market-en-v9.png?v=1", width: 1024, height: 219 }
   };
   var desktop = window.matchMedia("(min-width: 1024px)");
   var gearIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
@@ -7450,10 +7453,14 @@
       name: "logo",
       title: "\u05DC\u05D5\u05D2\u05D5",
       options: [
-        ["v1", "V1 \xB7 \u05D1\u05E8\u05D9\u05E8\u05EA \u05DE\u05D7\u05D3\u05DC", "MARKET \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA, \u05E2\u05DD \u05E7\u05D5\u05E4\u05E1\u05D4 \u05D7\u05D5\u05DE\u05D4 \u05D5\u05DC\u05D1."],
-        ["v6", "V6 \xB7 \u05D0\u05E0\u05D2\u05DC\u05D9\u05EA", "MARKET \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA, \u05E2\u05DD \u05E7\u05D5\u05E4\u05E1\u05D4, \u05E1\u05E8\u05D8 \u05D5\u05E8\u05D5\u05D3 \u05D5\u05E1\u05DE\u05DF."]
+        ["v1", "V1 \xB7 \u05D1\u05E8\u05D9\u05E8\u05EA \u05DE\u05D7\u05D3\u05DC", "MARKET \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA, \u05E2\u05DD \u05E2\u05D2\u05DC\u05D4 \u05D5\u05E7\u05D5\u05E4\u05E1\u05D4."],
+        ["v6", "V6", "MARKET \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA, \u05E2\u05DD \u05E7\u05D5\u05E4\u05E1\u05D4, \u05E1\u05E8\u05D8 \u05D5\u05E8\u05D5\u05D3 \u05D5\u05E1\u05DE\u05DF."],
+        ["v7", "V7", "MARKET \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA, \u05E7\u05D5\u05E4\u05E1\u05D4 \u05D1\u05E7\u05D5 \u05DB\u05D7\u05D5\u05DC \u05DE\u05DC\u05D0."],
+        ["v8", "V8", "MARKET \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA, \u05E7\u05D5\u05E4\u05E1\u05D4 \u05DB\u05D7\u05D5\u05DC\u05D4 \u05E2\u05DD \u05DC\u05D1."],
+        ["v9", "V9", "MARKET \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA, \u05E7\u05D5\u05E4\u05E1\u05D4 \u05D7\u05D5\u05DE\u05D4 \u05E4\u05EA\u05D5\u05D7\u05D4 \u05E2\u05DD \u05DC\u05D1."]
       ],
-      note: "\u05D4\u05DC\u05D5\u05D2\u05D5 \u05DE\u05EA\u05D7\u05DC\u05E3 \u05D1\u05D4\u05D3\u05E8, \u05D1\u05EA\u05E4\u05E8\u05D9\u05D8 \u05D4\u05DE\u05D5\u05D1\u05D9\u05D9\u05DC \u05D5\u05D1\u05E4\u05D5\u05D8\u05E8. \u05E9\u05E0\u05D9 \u05D4\u05DC\u05D5\u05D2\u05D5\u05D0\u05D9\u05DD \u05DE\u05E9\u05D5\u05D9\u05DB\u05D9\u05DD \u05DC\u05E4\u05DC\u05D8\u05EA \u05E6\u05D1\u05E2\u05D9\u05DD V3."
+      note: "\u05D4\u05DC\u05D5\u05D2\u05D5 \u05DE\u05EA\u05D7\u05DC\u05E3 \u05D1\u05D4\u05D3\u05E8, \u05D1\u05EA\u05E4\u05E8\u05D9\u05D8 \u05D4\u05DE\u05D5\u05D1\u05D9\u05D9\u05DC \u05D5\u05D1\u05E4\u05D5\u05D8\u05E8. \u05DB\u05DC \u05D4\u05DC\u05D5\u05D2\u05D5\u05D0\u05D9\u05DD \u05DE\u05E9\u05D5\u05D9\u05DB\u05D9\u05DD \u05DC\u05E4\u05DC\u05D8\u05EA \u05E6\u05D1\u05E2\u05D9\u05DD V3.",
+      link: ["https://leonavit.github.io/logos-blocks/", "\u05DC\u05D9\u05E0\u05E7 \u05DC\u05DC\u05D5\u05D2\u05D5\u05D0\u05D9\u05DD"]
     },
     {
       name: "listingHero",
@@ -7504,7 +7511,7 @@
         listingCols: saved.rev >= 13 && ["5", "6"].includes(saved.listingCols) ? saved.listingCols : defaults.listingCols,
         suppliers: defaults.suppliers,
         palette: saved.rev >= 25 && ["grey", "v1", "v2", "v3"].includes(saved.palette) ? saved.palette : defaults.palette,
-        logo: saved.rev >= 25 && ["v1", "v6"].includes(saved.logo) ? saved.logo : defaults.logo,
+        logo: saved.rev >= 25 && ["v1", "v6", "v7", "v8", "v9"].includes(saved.logo) ? saved.logo : defaults.logo,
         wideHeader: defaults.wideHeader,
         listingCenter: saved.rev >= 10 && saved.listingCenter === false ? false : defaults.listingCenter,
         ...Object.fromEntries(Object.keys(adDefaults).map((key) => [key, saved.rev >= 11 && typeof saved[key] === "boolean" ? saved[key] : adDefaults[key]]))
@@ -7605,6 +7612,7 @@
       </label>`).join("")}
       ${group.action ? `<button class="btn btn-line theme-action" type="button" ${group.action[0]}>${group.action[1]}</button>` : ""}
       ${group.note ? `<p class="theme-note">${group.note}</p>` : ""}
+      ${group.link ? `<p class="theme-note"><a class="theme-link" href="${group.link[0]}" target="_blank" rel="noopener noreferrer">${group.link[1]}</a></p>` : ""}
     </fieldset>`).join("")}
     <button class="btn btn-line theme-reset" type="button" data-theme-reset>\u05D0\u05D9\u05E4\u05D5\u05E1 \u05DC\u05D1\u05E8\u05D9\u05E8\u05EA \u05DE\u05D7\u05D3\u05DC</button>
   </div>`;
@@ -8939,7 +8947,7 @@
   }
   function deliveryAmount(totals) {
     if (totals.freeShipping) {
-      return `<s>${money(totals.discount)}</s> <span class="cart-free-ship">\u05D7\u05D9\u05E0\u05DD</span>`;
+      return `<s>${money(totals.discount)}</s>`;
     }
     return money(totals.delivery);
   }
@@ -9028,10 +9036,25 @@
 
   // js/screens/checkout.js
   var lockIcon = `<svg class="pay-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>`;
+  var DEMO_POINTS_BALANCE = 50;
   var payPrograms = [
     ["ashmoret", "\u05DE\u05D7\u05D6\u05D9\u05E7\u05D9 \u05DB\u05E8\u05D8\u05D9\u05E1 \u05D0\u05E9\u05E8\u05D0\u05D9 \u05D0\u05E9\u05DE\u05D5\u05E8\u05EA \u05D1\u05DC\u05D1\u05D3"],
     ["general", "\u05DB\u05DC\u05DC \u05D4\u05DC\u05E7\u05D5\u05D7\u05D5\u05EA"]
   ];
+  var cardFields = ["ccName", "ccId", "ccNumber", "ccExp", "ccCvv"];
+  function roundMoney2(amount) {
+    return Math.round(amount * 100) / 100;
+  }
+  function pointsEarn(total = cartTotals().goods) {
+    return roundMoney2(Math.max(1, total * 0.05));
+  }
+  function pointsRedeemAmount(total = cartTotals().total) {
+    return roundMoney2(Math.min(DEMO_POINTS_BALANCE, total));
+  }
+  function cardFieldsFilled(form) {
+    if (!form) return false;
+    return cardFields.every((name) => String(new FormData(form).get(name) || "").trim());
+  }
   function selectPayTab(tab, focus) {
     const tabs = [...tab.closest("[role=tablist]").querySelectorAll("[data-pay-tab]")];
     tabs.forEach((item) => {
@@ -9043,7 +9066,61 @@
     panel?.setAttribute("aria-labelledby", tab.id);
     const input = panel?.querySelector("[data-pay-program]");
     if (input) input.value = tab.dataset.payTab;
+    if (tab.dataset.payTab !== "ashmoret") {
+      const redeem = panel?.querySelector("[data-points-redeem]");
+      if (redeem) redeem.checked = false;
+    }
+    syncCheckoutPoints(tab.closest("form") || document.getElementById("checkout-form"));
     if (focus) tab.focus();
+  }
+  function syncCheckoutPoints(form = document.getElementById("checkout-form")) {
+    if (!form?.matches("#checkout-form")) return;
+    const program = form.querySelector("[data-pay-program]")?.value || "ashmoret";
+    const points = form.querySelector("[data-checkout-points]");
+    const redeem = form.querySelector("[data-points-redeem]");
+    const ready = program === "ashmoret" && cardFieldsFilled(form);
+    if (points) points.hidden = !ready;
+    if (!ready && redeem) redeem.checked = false;
+    const totals = cartTotals();
+    const earn = pointsEarn(totals.goods);
+    const redeemCap = pointsRedeemAmount(totals.total);
+    const using = Boolean(ready && redeem?.checked);
+    const redeemValue = using ? redeemCap : 0;
+    const payTotal = roundMoney2(Math.max(0, totals.total - redeemValue));
+    const earnEl = form.querySelector("[data-points-earn]");
+    if (earnEl) earnEl.innerHTML = money(earn);
+    const balanceEl = form.querySelector("[data-points-balance]");
+    if (balanceEl) balanceEl.textContent = moneyTextish(redeemCap);
+    const summary = document.querySelector(".checkout-summary");
+    if (!summary) return;
+    let row = summary.querySelector("[data-points-summary]");
+    if (using) {
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "cart-discount";
+        row.dataset.pointsSummary = "";
+        summary.querySelector(".summary-totals .is-total")?.before(row);
+      }
+      row.innerHTML = `<dt>\u05DE\u05D9\u05DE\u05D5\u05E9 \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</dt><dd>\u2212${money(redeemValue)}</dd>`;
+    } else {
+      row?.remove();
+    }
+    const totalDd = summary.querySelector(".summary-totals .is-total dd");
+    if (totalDd) totalDd.innerHTML = money(payTotal);
+    const submit = summary.querySelector(".checkout-submit");
+    if (submit) submit.innerHTML = checkoutSubmitLabel(payTotal);
+    const hidden2 = form.querySelector("[data-points-redeem-value]");
+    if (hidden2) hidden2.value = String(redeemValue);
+  }
+  function checkoutSubmitLabel(payTotal) {
+    if (payTotal <= 0) return `${lockIcon}\u05DE\u05D9\u05DE\u05D5\u05E9`;
+    return `${lockIcon}\u05EA\u05E9\u05DC\u05D5\u05DD ${money(payTotal)}`;
+  }
+  function moneyTextish(amount) {
+    return `\u20AA${Number(amount).toFixed(2)}`;
+  }
+  function refreshCheckoutPoints() {
+    syncCheckoutPoints();
   }
   function bindCheckout() {
     document.addEventListener("click", (event) => {
@@ -9059,6 +9136,16 @@
       if (!(event.key in keys)) return;
       event.preventDefault();
       selectPayTab(tabs[(keys[event.key] + tabs.length) % tabs.length], true);
+    });
+    document.addEventListener("input", (event) => {
+      const form = event.target.closest?.("#checkout-form");
+      if (!form) return;
+      if (event.target.matches("[name^='cc'], [data-points-redeem], [data-pay-program]")) syncCheckoutPoints(form);
+    });
+    document.addEventListener("change", (event) => {
+      const form = event.target.closest?.("#checkout-form");
+      if (!form) return;
+      if (event.target.matches("[data-points-redeem], [data-pay-program]")) syncCheckoutPoints(form);
     });
   }
   function renderCheckout(errors = {}, values = {}) {
@@ -9127,6 +9214,20 @@
                 ${payField("ccExp", "\u05EA\u05D5\u05E7\u05E3", `type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY"`)}
                 ${payField("ccCvv", "CVV", `type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4"`)}
               </div>
+              <div class="checkout-points" data-checkout-points hidden>
+                <div class="checkout-points-row">
+                  <span>\u05E6\u05D1\u05D9\u05E8\u05EA \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</span>
+                  <strong data-points-earn>${money(pointsEarn(totals.goods))}</strong>
+                </div>
+                <label class="checkout-points-redeem">
+                  <span class="checkout-points-check">
+                    <input type="checkbox" name="redeemPoints" value="1" data-points-redeem ${values.redeemPoints === "1" || values.redeemPoints === true ? "checked" : ""}>
+                    <span>\u05DE\u05D9\u05DE\u05D5\u05E9 \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA</span>
+                  </span>
+                  <span class="checkout-points-balance" dir="ltr" data-points-balance>\u20AA${pointsRedeemAmount(totals.total).toFixed(2)}</span>
+                </label>
+                <input type="hidden" name="pointsRedeemValue" value="0" data-points-redeem-value>
+              </div>
             </div>
           </div>
           <p class="text-sm text-muted">\u05D4\u05D3\u05D2\u05DE\u05D4 \u05D1\u05DC\u05D1\u05D3: \u05DC\u05D0 \u05DE\u05EA\u05D1\u05E6\u05E2 \u05D7\u05D9\u05D5\u05D1, \u05D5\u05E4\u05E8\u05D8\u05D9 \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1 \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E7\u05DC\u05D9\u05D3 \u05DB\u05DC \u05E2\u05E8\u05DA.</p>
@@ -9146,7 +9247,7 @@
           <div class="is-total"><dt>\u05DC\u05EA\u05E9\u05DC\u05D5\u05DD</dt><dd>${money(totals.total)}</dd></div>
         </dl>
         ${savedNote(totals.saved)}
-        <button class="btn checkout-submit" type="submit" form="checkout-form">${lockIcon}\u05EA\u05E9\u05DC\u05D5\u05DD ${money(totals.total)} \xB7 \u05D4\u05D3\u05D2\u05DE\u05D4</button>
+        <button class="btn checkout-submit" type="submit" form="checkout-form">${checkoutSubmitLabel(totals.total)}</button>
       </aside>
     </div>
   </article>`;
@@ -9193,6 +9294,9 @@
   function getOrder(id) {
     return load2().find((order) => order.id === id) || null;
   }
+  function listOrders() {
+    return load2();
+  }
   function createOrderId() {
     return `AM-${Math.floor(1e3 + Math.random() * 9e3)}`;
   }
@@ -9229,7 +9333,7 @@
       <dl class="summary-totals">
         <div><dt>\u05DE\u05D5\u05E6\u05E8\u05D9\u05DD</dt><dd>${money(order.subtotal)}</dd></div>
         ${order.coupon ? `<div class="cart-discount"><dt>\u05E7\u05D5\u05E4\u05D5\u05DF ${esc(order.coupon)}</dt><dd>\u05DE\u05E9\u05DC\u05D5\u05D7 \u05D7\u05D9\u05E0\u05DD</dd></div>` : ""}
-        <div><dt>\u05E2\u05DC\u05D5\u05EA \u05DE\u05E9\u05DC\u05D5\u05D7</dt><dd>${order.coupon && !order.delivery ? `<s>${money(order.discount)}</s> <span class="cart-free-ship">\u05D7\u05D9\u05E0\u05DD</span>` : money(order.delivery)}</dd></div>
+        <div><dt>\u05E2\u05DC\u05D5\u05EA \u05DE\u05E9\u05DC\u05D5\u05D7</dt><dd>${order.coupon && !order.delivery ? `<s>${money(order.discount)}</s>` : money(order.delivery)}</dd></div>
         <div class="is-total"><dt>\u05E1\u05D4\u05F4\u05DB</dt><dd>${money(order.total)}</dd></div>
       </dl>
       <p class="mt-4 text-sm text-muted">\u05DE\u05E9\u05DC\u05D5\u05D7 \u05D0\u05DC ${esc(order.customer.street)} ${esc(order.customer.house)}, ${esc(order.customer.city)}</p>
@@ -10077,18 +10181,69 @@
     subject: { label: "\u05E0\u05D5\u05E9\u05D0", options: ["\u05E9\u05D0\u05DC\u05D4 \u05E2\u05DC \u05DE\u05D5\u05E6\u05E8", "\u05EA\u05E9\u05DC\u05D5\u05DD", "\u05E9\u05D9\u05E8\u05D5\u05EA \u05DB\u05DC\u05DC\u05D9"] },
     message: { label: "\u05E4\u05D9\u05E8\u05D5\u05D8", textarea: true, check: (value) => value.length >= 5 || "\u05E0\u05D0 \u05DC\u05DB\u05EA\u05D5\u05D1 \u05DB\u05DE\u05D4 \u05DE\u05D9\u05DC\u05D9\u05DD." }
   };
+  function customerOrders() {
+    const seen2 = /* @__PURE__ */ new Set();
+    return [...listOrders(), ...demoOrders].filter((order) => {
+      if (!order?.id || seen2.has(order.id)) return false;
+      seen2.add(order.id);
+      return true;
+    });
+  }
+  function orderPickList(id, query = "") {
+    const q = String(query || "").trim().toLowerCase();
+    const orders = customerOrders().filter((order) => {
+      if (!q) return true;
+      const hay = `${order.id} ${order.status || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+    if (!orders.length) {
+      return `<p class="order-pick-empty" role="status">\u05D0\u05D9\u05DF \u05D4\u05D6\u05DE\u05E0\u05D5\u05EA \u05DC\u05D1\u05D7\u05D9\u05E8\u05D4. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E7\u05DC\u05D9\u05D3 \u05DE\u05E1\u05E4\u05E8 \u05D9\u05D3\u05E0\u05D9\u05EA.</p>`;
+    }
+    return `<ul class="order-pick-list" id="${esc(id)}-list" role="listbox" aria-label="\u05D4\u05D6\u05DE\u05E0\u05D5\u05EA \u05E7\u05D9\u05D9\u05DE\u05D5\u05EA">
+    ${orders.map((order) => {
+      const when2 = order.createdAt ? new Date(order.createdAt).toLocaleDateString("he-IL", { day: "numeric", month: "short", year: "numeric" }) : "";
+      const meta = [when2, order.status, order.total != null ? moneyText(order.total) : ""].filter(Boolean).join(" \xB7 ");
+      return `<li role="option">
+        <button type="button" class="order-pick-option" data-order-option="${esc(order.id)}">
+          <strong dir="ltr">${esc(order.id)}</strong>
+          ${meta ? `<small>${esc(meta)}</small>` : ""}
+        </button>
+      </li>`;
+    }).join("")}
+  </ul>`;
+  }
   function serviceField(name, { values, errors }, prefix, first) {
     const def = fieldDefs[name];
     const id = `${prefix}${name}`;
     const error = errors[name];
     const aria = `aria-invalid="${error ? "true" : "false"}" ${error ? `aria-describedby="${id}-error"` : ""} ${first ? "data-service-focus" : ""}`;
     const value = values[name] || "";
-    const control = def.options ? `<select id="${id}" name="${name}" ${aria}><option value="">\u05D1\u05D7\u05D9\u05E8\u05D4</option>${def.options.map((option) => `<option ${value === option ? "selected" : ""}>${esc(option)}</option>`).join("")}</select>` : def.textarea ? `<textarea id="${id}" name="${name}" rows="3" ${aria}>${esc(value)}</textarea>` : `<input id="${id}" name="${name}" type="${def.type || "text"}" value="${esc(value)}" ${def.attrs || ""} ${aria}>`;
+    let control = def.options ? `<select id="${id}" name="${name}" ${aria}><option value="">\u05D1\u05D7\u05D9\u05E8\u05D4</option>${def.options.map((option) => `<option ${value === option ? "selected" : ""}>${esc(option)}</option>`).join("")}</select>` : def.textarea ? `<textarea id="${id}" name="${name}" rows="3" ${aria}>${esc(value)}</textarea>` : `<input id="${id}" name="${name}" type="${def.type || "text"}" value="${esc(value)}" ${def.attrs || ""} ${aria}>`;
+    if (name === "order") {
+      control = `<div class="order-pick">
+      <input id="${id}" name="${name}" type="text" value="${esc(value)}" ${def.attrs || ""} ${aria} data-order-pick role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${esc(id)}-list">
+      <div class="order-pick-panel" data-order-panel hidden>${orderPickList(id, value)}</div>
+    </div>`;
+    }
     return `<label class="field" for="${id}">
     <span class="text-sm font-semibold">${def.label}</span>
     ${control}
     ${error ? `<span id="${id}-error" class="field-error">${esc(error)}</span>` : ""}
   </label>`;
+  }
+  function setOrderPickOpen(input, open3) {
+    const wrap = input.closest(".order-pick");
+    const panel = wrap?.querySelector("[data-order-panel]");
+    if (!panel) return;
+    panel.hidden = !open3;
+    input.setAttribute("aria-expanded", String(open3));
+    if (open3) panel.innerHTML = orderPickList(input.id, input.value);
+  }
+  function closeAllOrderPicks(except) {
+    document.querySelectorAll("[data-order-pick]").forEach((input) => {
+      if (input === except) return;
+      setOrderPickOpen(input, false);
+    });
   }
   function validateTopic(topic, form) {
     const data = new FormData(form);
@@ -10269,7 +10424,37 @@
     }
   }
   function bindServiceDialogs() {
+    document.addEventListener("focusin", (event) => {
+      const input = event.target.closest("[data-order-pick]");
+      if (!input) return;
+      closeAllOrderPicks(input);
+      setOrderPickOpen(input, true);
+    });
+    document.addEventListener("input", (event) => {
+      const input = event.target.closest("[data-order-pick]");
+      if (!input) return;
+      setOrderPickOpen(input, true);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const input = event.target.closest("[data-order-pick]");
+      if (!input) return;
+      setOrderPickOpen(input, false);
+    });
     document.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-order-option]");
+      if (option) {
+        const wrap = option.closest(".order-pick");
+        const input = wrap?.querySelector("[data-order-pick]");
+        if (input) {
+          input.value = option.dataset.orderOption;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          setOrderPickOpen(input, false);
+          input.focus();
+        }
+        return;
+      }
+      if (!event.target.closest(".order-pick")) closeAllOrderPicks();
       if (event.target.closest("[data-open-delivery]")) openDelivery();
       else if (event.target.closest("[data-open-service]")) openService();
       const share = event.target.closest("[data-share-link]");
@@ -10511,7 +10696,7 @@
       <dl class="mt-4 grid gap-2 border-t border-line pt-3 text-sm">
         <div class="flex justify-between"><dt>\u05DE\u05D5\u05E6\u05E8\u05D9\u05DD</dt><dd>${money(order.subtotal)}</dd></div>
         ${order.coupon ? `<div class="flex justify-between cart-discount"><dt>\u05E7\u05D5\u05E4\u05D5\u05DF ${esc(order.coupon)}</dt><dd>\u05DE\u05E9\u05DC\u05D5\u05D7 \u05D7\u05D9\u05E0\u05DD</dd></div>` : ""}
-        <div class="flex justify-between"><dt>\u05E2\u05DC\u05D5\u05EA \u05DE\u05E9\u05DC\u05D5\u05D7</dt><dd>${order.coupon && !order.delivery ? `<s>${money(order.discount)}</s> <span class="cart-free-ship">\u05D7\u05D9\u05E0\u05DD</span>` : money(order.delivery)}</dd></div>
+        <div class="flex justify-between"><dt>\u05E2\u05DC\u05D5\u05EA \u05DE\u05E9\u05DC\u05D5\u05D7</dt><dd>${order.coupon && !order.delivery ? `<s>${money(order.discount)}</s>` : money(order.delivery)}</dd></div>
         <div class="flex justify-between font-extrabold"><dt>\u05E1\u05D4\u05F4\u05DB</dt><dd>${money(order.total)}</dd></div>
       </dl>
     </section>
@@ -11197,7 +11382,7 @@
         <dl>
           <div><dt>\u05E1\u05D4\u05F4\u05DB:</dt><dd>${money(totals.goods)}</dd></div>
           ${totals.freeShipping ? `<div class="cart-discount"><dt>\u05E7\u05D5\u05E4\u05D5\u05DF ${esc(totals.coupon.code)}</dt><dd>\u05DE\u05E9\u05DC\u05D5\u05D7 \u05D7\u05D9\u05E0\u05DD</dd></div>` : ""}
-          <div><dt>\u05E2\u05DC\u05D5\u05EA \u05DE\u05E9\u05DC\u05D5\u05D7:</dt><dd>${totals.freeShipping ? `<s>${money(totals.discount)}</s> <span class="cart-free-ship">\u05D7\u05D9\u05E0\u05DD</span>` : money(totals.delivery)}</dd></div>
+          <div><dt>\u05E2\u05DC\u05D5\u05EA \u05DE\u05E9\u05DC\u05D5\u05D7:</dt><dd>${totals.freeShipping ? `<s>${money(totals.discount)}</s>` : money(totals.delivery)}</dd></div>
           <div class="is-total"><dt>\u05E1\u05D4\u05F4\u05DB \u05DC\u05EA\u05E9\u05DC\u05D5\u05DD:</dt><dd>${money(totals.total)}</dd></div>
         </dl>
         ${savedNote(totals.saved)}
@@ -11857,6 +12042,7 @@
     updateCartDock(route.name);
     playHero(heroOnTop() ? document.getElementById("hero-top") : app);
     updateAdSlots(route, adSettings());
+    if (route.name === "checkout") refreshCheckoutPoints();
     if (scrollTop) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     if (accountJump) jumpToAccountMain();
     const input = document.getElementById("search-input");
@@ -12051,6 +12237,7 @@
       return { id: product.id, name: product.name, qty: item.qty, price: commerce.price };
     }).filter(Boolean);
     const totals = cartTotals();
+    const pointsRedeem = data.cardProgram === "ashmoret" && data.redeemPoints === "1" ? Math.min(Number(data.pointsRedeemValue) || 0, totals.total) : 0;
     const order = {
       id: createOrderId(),
       createdAt: (/* @__PURE__ */ new Date()).toISOString(),
@@ -12067,7 +12254,8 @@
       discount: totals.discount,
       coupon: totals.coupon?.code || null,
       delivery: totals.delivery,
-      total: totals.total
+      pointsRedeem,
+      total: Math.round((totals.total - pointsRedeem) * 100) / 100
     };
     saveOrder(order);
     clearCart();
