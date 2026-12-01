@@ -1,6 +1,8 @@
 import { deliveryFee } from "../data/commerce.js";
-import { esc, money } from "../lib/format.js";
+import { demoOrders } from "../data/demo-account.js";
+import { esc, money, moneyText } from "../lib/format.js";
 import { wait } from "../state/session.js";
+import { listOrders } from "../state/orders.js";
 import { parseHash } from "../router.js";
 import { showToast } from "./toast.js";
 import { mountLottieIcons } from "./topbar-icons.js";
@@ -63,22 +65,79 @@ const fieldDefs = {
   message: { label: "פירוט", textarea: true, check: (value) => value.length >= 5 || "נא לכתוב כמה מילים." },
 };
 
+function customerOrders() {
+  const seen = new Set();
+  return [...listOrders(), ...demoOrders].filter((order) => {
+    if (!order?.id || seen.has(order.id)) return false;
+    seen.add(order.id);
+    return true;
+  });
+}
+
+function orderPickList(id, query = "") {
+  const q = String(query || "").trim().toLowerCase();
+  const orders = customerOrders().filter((order) => {
+    if (!q) return true;
+    const hay = `${order.id} ${order.status || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+  if (!orders.length) {
+    return `<p class="order-pick-empty" role="status">אין הזמנות לבחירה. אפשר להקליד מספר ידנית.</p>`;
+  }
+  return `<ul class="order-pick-list" id="${esc(id)}-list" role="listbox" aria-label="הזמנות קיימות">
+    ${orders.map((order) => {
+      const when = order.createdAt
+        ? new Date(order.createdAt).toLocaleDateString("he-IL", { day: "numeric", month: "short", year: "numeric" })
+        : "";
+      const meta = [when, order.status, order.total != null ? moneyText(order.total) : ""].filter(Boolean).join(" · ");
+      return `<li role="option">
+        <button type="button" class="order-pick-option" data-order-option="${esc(order.id)}">
+          <strong dir="ltr">${esc(order.id)}</strong>
+          ${meta ? `<small>${esc(meta)}</small>` : ""}
+        </button>
+      </li>`;
+    }).join("")}
+  </ul>`;
+}
+
 function serviceField(name, { values, errors }, prefix, first) {
   const def = fieldDefs[name];
   const id = `${prefix}${name}`;
   const error = errors[name];
   const aria = `aria-invalid="${error ? "true" : "false"}" ${error ? `aria-describedby="${id}-error"` : ""} ${first ? "data-service-focus" : ""}`;
   const value = values[name] || "";
-  const control = def.options
+  let control = def.options
     ? `<select id="${id}" name="${name}" ${aria}><option value="">בחירה</option>${def.options.map((option) => `<option ${value === option ? "selected" : ""}>${esc(option)}</option>`).join("")}</select>`
     : def.textarea
       ? `<textarea id="${id}" name="${name}" rows="3" ${aria}>${esc(value)}</textarea>`
       : `<input id="${id}" name="${name}" type="${def.type || "text"}" value="${esc(value)}" ${def.attrs || ""} ${aria}>`;
+  if (name === "order") {
+    control = `<div class="order-pick">
+      <input id="${id}" name="${name}" type="text" value="${esc(value)}" ${def.attrs || ""} ${aria} data-order-pick role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${esc(id)}-list">
+      <div class="order-pick-panel" data-order-panel hidden>${orderPickList(id, value)}</div>
+    </div>`;
+  }
   return `<label class="field" for="${id}">
     <span class="text-sm font-semibold">${def.label}</span>
     ${control}
     ${error ? `<span id="${id}-error" class="field-error">${esc(error)}</span>` : ""}
   </label>`;
+}
+
+function setOrderPickOpen(input, open) {
+  const wrap = input.closest(".order-pick");
+  const panel = wrap?.querySelector("[data-order-panel]");
+  if (!panel) return;
+  panel.hidden = !open;
+  input.setAttribute("aria-expanded", String(open));
+  if (open) panel.innerHTML = orderPickList(input.id, input.value);
+}
+
+function closeAllOrderPicks(except) {
+  document.querySelectorAll("[data-order-pick]").forEach((input) => {
+    if (input === except) return;
+    setOrderPickOpen(input, false);
+  });
 }
 
 function validateTopic(topic, form) {
@@ -282,7 +341,40 @@ async function shareLink(kind) {
 }
 
 export function bindServiceDialogs() {
+  document.addEventListener("focusin", (event) => {
+    const input = event.target.closest("[data-order-pick]");
+    if (!input) return;
+    closeAllOrderPicks(input);
+    setOrderPickOpen(input, true);
+  });
+
+  document.addEventListener("input", (event) => {
+    const input = event.target.closest("[data-order-pick]");
+    if (!input) return;
+    setOrderPickOpen(input, true);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const input = event.target.closest("[data-order-pick]");
+    if (!input) return;
+    setOrderPickOpen(input, false);
+  });
+
   document.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-order-option]");
+    if (option) {
+      const wrap = option.closest(".order-pick");
+      const input = wrap?.querySelector("[data-order-pick]");
+      if (input) {
+        input.value = option.dataset.orderOption;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        setOrderPickOpen(input, false);
+        input.focus();
+      }
+      return;
+    }
+    if (!event.target.closest(".order-pick")) closeAllOrderPicks();
     if (event.target.closest("[data-open-delivery]")) openDelivery();
     else if (event.target.closest("[data-open-service]")) openService();
     const share = event.target.closest("[data-share-link]");

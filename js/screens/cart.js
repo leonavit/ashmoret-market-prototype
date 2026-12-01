@@ -13,7 +13,7 @@ export function savedNote(saved) {
 
 export function deliveryAmount(totals) {
   if (totals.freeShipping) {
-    return `<s>${money(totals.discount)}</s> <span class="cart-free-ship">חינם</span>`;
+    return `<s>${money(totals.discount)}</s>`;
   }
   return money(totals.delivery);
 }

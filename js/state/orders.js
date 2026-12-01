@@ -19,6 +19,10 @@ export function getOrder(id) {
   return load().find((order) => order.id === id) || null;
 }
 
+export function listOrders() {
+  return load();
+}
+
 export function createOrderId() {
   return `AM-${Math.floor(1000 + Math.random() * 9000)}`;
 }

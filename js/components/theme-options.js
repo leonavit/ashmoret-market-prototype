@@ -6,8 +6,11 @@ const adKey = (id) => `ad-${id}`;
 const adDefaults = { ...Object.fromEntries(adSlots.map((slot) => [adKey(slot.id), slot.enabled])), adTimers: false };
 const defaults = { header: "v2", hero: "v4", heroEffect: "v2", categories: "v2", featured: "v1", banners: "v2", mobileMenu: "v2", mobileCarousel: "v2", railCols: "6", listingCols: "5", suppliers: "v1", palette: "v3", logo: "v1", wideHeader: true, listingCenter: true, ...adDefaults };
 const logos = {
-  v1: { src: "assets/images/brand/logo-market-en-v1.png?v=2", width: 1024, height: 218 },
+  v1: { src: "assets/images/brand/logo-market-en-v1.png?v=3", width: 800, height: 217 },
   v6: { src: "assets/images/brand/logo-market-en-v6.png?v=8", width: 1024, height: 212 },
+  v7: { src: "assets/images/brand/logo-market-en-v7.png?v=1", width: 1024, height: 216 },
+  v8: { src: "assets/images/brand/logo-market-en-v8.png?v=1", width: 1024, height: 214 },
+  v9: { src: "assets/images/brand/logo-market-en-v9.png?v=1", width: 1024, height: 219 },
 };
 const desktop = window.matchMedia("(min-width: 1024px)");
 
@@ -94,10 +97,14 @@ const groups = [
     name: "logo",
     title: "לוגו",
     options: [
-      ["v1", "V1 · ברירת מחדל", "MARKET מקבוצת אשמורת, עם קופסה חומה ולב."],
-      ["v6", "V6 · אנגלית", "MARKET מקבוצת אשמורת, עם קופסה, סרט ורוד וסמן."],
+      ["v1", "V1 · ברירת מחדל", "MARKET מקבוצת אשמורת, עם עגלה וקופסה."],
+      ["v6", "V6", "MARKET מקבוצת אשמורת, עם קופסה, סרט ורוד וסמן."],
+      ["v7", "V7", "MARKET מקבוצת אשמורת, קופסה בקו כחול מלא."],
+      ["v8", "V8", "MARKET מקבוצת אשמורת, קופסה כחולה עם לב."],
+      ["v9", "V9", "MARKET מקבוצת אשמורת, קופסה חומה פתוחה עם לב."],
     ],
-    note: "הלוגו מתחלף בהדר, בתפריט המובייל ובפוטר. שני הלוגואים משויכים לפלטת צבעים V3.",
+    note: "הלוגו מתחלף בהדר, בתפריט המובייל ובפוטר. כל הלוגואים משויכים לפלטת צבעים V3.",
+    link: ["https://leonavit.github.io/logos-blocks/", "לינק ללוגואים"],
   },
   {
     name: "listingHero",
@@ -146,7 +153,7 @@ function load() {
       listingCols: saved.rev >= 13 && ["5", "6"].includes(saved.listingCols) ? saved.listingCols : defaults.listingCols,
       suppliers: defaults.suppliers,
       palette: saved.rev >= 25 && ["grey", "v1", "v2", "v3"].includes(saved.palette) ? saved.palette : defaults.palette,
-      logo: saved.rev >= 25 && ["v1", "v6"].includes(saved.logo) ? saved.logo : defaults.logo,
+      logo: saved.rev >= 25 && ["v1", "v6", "v7", "v8", "v9"].includes(saved.logo) ? saved.logo : defaults.logo,
       wideHeader: defaults.wideHeader,
       listingCenter: saved.rev >= 10 && saved.listingCenter === false ? false : defaults.listingCenter,
       ...Object.fromEntries(Object.keys(adDefaults).map((key) => [key, saved.rev >= 11 && typeof saved[key] === "boolean" ? saved[key] : adDefaults[key]])),
@@ -260,6 +267,7 @@ function panelMarkup() {
       </label>`).join("")}
       ${group.action ? `<button class="btn btn-line theme-action" type="button" ${group.action[0]}>${group.action[1]}</button>` : ""}
       ${group.note ? `<p class="theme-note">${group.note}</p>` : ""}
+      ${group.link ? `<p class="theme-note"><a class="theme-link" href="${group.link[0]}" target="_blank" rel="noopener noreferrer">${group.link[1]}</a></p>` : ""}
     </fieldset>`).join("")}
     <button class="btn btn-line theme-reset" type="button" data-theme-reset>איפוס לברירת מחדל</button>
   </div>`;

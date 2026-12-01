@@ -4,7 +4,7 @@ import { renderMarket } from "./screens/market.js";
 import { renderCategory, renderDepartment, renderManufacturer, renderSearch } from "./screens/listing.js";
 import { renderProduct } from "./screens/product.js";
 import { renderCart } from "./screens/cart.js";
-import { bindCheckout, renderCheckout, validateCheckout } from "./screens/checkout.js";
+import { bindCheckout, refreshCheckoutPoints, renderCheckout, validateCheckout } from "./screens/checkout.js";
 import { renderConfirmation } from "./screens/confirmation.js";
 import { bindLogin, openAuth } from "./screens/login.js";
 import { renderContact, validateContact } from "./screens/contact.js";
@@ -134,6 +134,7 @@ function render({ focus = true, scrollTop = false } = {}) {
   updateCartDock(route.name);
   playHero(heroOnTop() ? document.getElementById("hero-top") : app);
   updateAdSlots(route, adSettings());
+  if (route.name === "checkout") refreshCheckoutPoints();
   if (scrollTop) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   if (accountJump) jumpToAccountMain();
   const input = document.getElementById("search-input");
@@ -343,6 +344,9 @@ document.addEventListener("submit", (event) => {
     })
     .filter(Boolean);
   const totals = cartTotals();
+  const pointsRedeem = data.cardProgram === "ashmoret" && data.redeemPoints === "1"
+    ? Math.min(Number(data.pointsRedeemValue) || 0, totals.total)
+    : 0;
   const order = {
     id: createOrderId(),
     createdAt: new Date().toISOString(),
@@ -359,7 +363,8 @@ document.addEventListener("submit", (event) => {
     discount: totals.discount,
     coupon: totals.coupon?.code || null,
     delivery: totals.delivery,
-    total: totals.total,
+    pointsRedeem,
+    total: Math.round((totals.total - pointsRedeem) * 100) / 100,
   };
   saveOrder(order);
   clearCart();

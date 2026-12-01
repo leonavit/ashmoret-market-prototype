@@ -6,11 +6,31 @@ import { esc, money } from "../lib/format.js";
 import { itemCountLabel, orderLines } from "../components/order-lines.js";
 
 const lockIcon = `<svg class="pay-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>`;
+const DEMO_POINTS_BALANCE = 50;
 
 const payPrograms = [
   ["ashmoret", "מחזיקי כרטיס אשראי אשמורת בלבד"],
   ["general", "כלל הלקוחות"],
 ];
+
+const cardFields = ["ccName", "ccId", "ccNumber", "ccExp", "ccCvv"];
+
+function roundMoney(amount) {
+  return Math.round(amount * 100) / 100;
+}
+
+export function pointsEarn(total = cartTotals().goods) {
+  return roundMoney(Math.max(1, total * 0.05));
+}
+
+export function pointsRedeemAmount(total = cartTotals().total) {
+  return roundMoney(Math.min(DEMO_POINTS_BALANCE, total));
+}
+
+function cardFieldsFilled(form) {
+  if (!form) return false;
+  return cardFields.every((name) => String(new FormData(form).get(name) || "").trim());
+}
 
 function selectPayTab(tab, focus) {
   const tabs = [...tab.closest("[role=tablist]").querySelectorAll("[data-pay-tab]")];
@@ -23,7 +43,68 @@ function selectPayTab(tab, focus) {
   panel?.setAttribute("aria-labelledby", tab.id);
   const input = panel?.querySelector("[data-pay-program]");
   if (input) input.value = tab.dataset.payTab;
+  if (tab.dataset.payTab !== "ashmoret") {
+    const redeem = panel?.querySelector("[data-points-redeem]");
+    if (redeem) redeem.checked = false;
+  }
+  syncCheckoutPoints(tab.closest("form") || document.getElementById("checkout-form"));
   if (focus) tab.focus();
+}
+
+function syncCheckoutPoints(form = document.getElementById("checkout-form")) {
+  if (!form?.matches("#checkout-form")) return;
+  const program = form.querySelector("[data-pay-program]")?.value || "ashmoret";
+  const points = form.querySelector("[data-checkout-points]");
+  const redeem = form.querySelector("[data-points-redeem]");
+  const ready = program === "ashmoret" && cardFieldsFilled(form);
+  if (points) points.hidden = !ready;
+  if (!ready && redeem) redeem.checked = false;
+
+  const totals = cartTotals();
+  const earn = pointsEarn(totals.goods);
+  const redeemCap = pointsRedeemAmount(totals.total);
+  const using = Boolean(ready && redeem?.checked);
+  const redeemValue = using ? redeemCap : 0;
+  const payTotal = roundMoney(Math.max(0, totals.total - redeemValue));
+
+  const earnEl = form.querySelector("[data-points-earn]");
+  if (earnEl) earnEl.innerHTML = money(earn);
+  const balanceEl = form.querySelector("[data-points-balance]");
+  if (balanceEl) balanceEl.textContent = moneyTextish(redeemCap);
+
+  const summary = document.querySelector(".checkout-summary");
+  if (!summary) return;
+  let row = summary.querySelector("[data-points-summary]");
+  if (using) {
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "cart-discount";
+      row.dataset.pointsSummary = "";
+      summary.querySelector(".summary-totals .is-total")?.before(row);
+    }
+    row.innerHTML = `<dt>מימוש נקודות</dt><dd>−${money(redeemValue)}</dd>`;
+  } else {
+    row?.remove();
+  }
+  const totalDd = summary.querySelector(".summary-totals .is-total dd");
+  if (totalDd) totalDd.innerHTML = money(payTotal);
+  const submit = summary.querySelector(".checkout-submit");
+  if (submit) submit.innerHTML = checkoutSubmitLabel(payTotal);
+  const hidden = form.querySelector("[data-points-redeem-value]");
+  if (hidden) hidden.value = String(redeemValue);
+}
+
+function checkoutSubmitLabel(payTotal) {
+  if (payTotal <= 0) return `${lockIcon}מימוש`;
+  return `${lockIcon}תשלום ${money(payTotal)}`;
+}
+
+function moneyTextish(amount) {
+  return `₪${Number(amount).toFixed(2)}`;
+}
+
+export function refreshCheckoutPoints() {
+  syncCheckoutPoints();
 }
 
 export function bindCheckout() {
@@ -40,6 +121,16 @@ export function bindCheckout() {
     if (!(event.key in keys)) return;
     event.preventDefault();
     selectPayTab(tabs[(keys[event.key] + tabs.length) % tabs.length], true);
+  });
+  document.addEventListener("input", (event) => {
+    const form = event.target.closest?.("#checkout-form");
+    if (!form) return;
+    if (event.target.matches("[name^='cc'], [data-points-redeem], [data-pay-program]")) syncCheckoutPoints(form);
+  });
+  document.addEventListener("change", (event) => {
+    const form = event.target.closest?.("#checkout-form");
+    if (!form) return;
+    if (event.target.matches("[data-points-redeem], [data-pay-program]")) syncCheckoutPoints(form);
   });
 }
 
@@ -110,6 +201,20 @@ export function renderCheckout(errors = {}, values = {}) {
                 ${payField("ccExp", "תוקף", `type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY"`)}
                 ${payField("ccCvv", "CVV", `type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4"`)}
               </div>
+              <div class="checkout-points" data-checkout-points hidden>
+                <div class="checkout-points-row">
+                  <span>צבירת נקודות</span>
+                  <strong data-points-earn>${money(pointsEarn(totals.goods))}</strong>
+                </div>
+                <label class="checkout-points-redeem">
+                  <span class="checkout-points-check">
+                    <input type="checkbox" name="redeemPoints" value="1" data-points-redeem ${values.redeemPoints === "1" || values.redeemPoints === true ? "checked" : ""}>
+                    <span>מימוש נקודות</span>
+                  </span>
+                  <span class="checkout-points-balance" dir="ltr" data-points-balance>₪${pointsRedeemAmount(totals.total).toFixed(2)}</span>
+                </label>
+                <input type="hidden" name="pointsRedeemValue" value="0" data-points-redeem-value>
+              </div>
             </div>
           </div>
           <p class="text-sm text-muted">הדגמה בלבד: לא מתבצע חיוב, ופרטי הכרטיס לא נשמרים. אפשר להקליד כל ערך.</p>
@@ -129,7 +234,7 @@ export function renderCheckout(errors = {}, values = {}) {
           <div class="is-total"><dt>לתשלום</dt><dd>${money(totals.total)}</dd></div>
         </dl>
         ${savedNote(totals.saved)}
-        <button class="btn checkout-submit" type="submit" form="checkout-form">${lockIcon}תשלום ${money(totals.total)} · הדגמה</button>
+        <button class="btn checkout-submit" type="submit" form="checkout-form">${checkoutSubmitLabel(totals.total)}</button>
       </aside>
     </div>
   </article>`;
