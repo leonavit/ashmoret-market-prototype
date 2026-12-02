@@ -7671,7 +7671,7 @@
       <button class="auth-close" type="button" data-changes-close aria-label="\u05E1\u05D2\u05D9\u05E8\u05EA \u05D4\u05E4\u05D5\u05E4\u05D0\u05E4">\xD7</button>
     </div>
     <div data-changes-list></div>
-    <button class="btn mt-5" type="button" data-changes-close>\u05E1\u05D2\u05D9\u05E8\u05D4</button>`;
+    <button class="btn mt-5 changes-close-btn" type="button" data-changes-close>\u05E1\u05D2\u05D9\u05E8\u05D4</button>`;
     changesList = changesDialog.querySelector("[data-changes-list]");
     changesDialog.addEventListener("click", (event) => {
       if (event.target === changesDialog || event.target.closest("[data-changes-close]")) changesDialog.close();
@@ -7683,6 +7683,12 @@
     document.body.appendChild(changesDialog);
     return changesDialog;
   }
+  function changeTextMarkup(change) {
+    const words = change.trim().split(/\s+/);
+    const head = words.slice(0, 2).join(" ");
+    const tail = words.slice(2).join(" ");
+    return tail ? `<strong>${esc(head)}</strong> ${esc(tail)}` : `<strong>${esc(head)}</strong>`;
+  }
   function showChangesPopup(panel) {
     const draft = panel.querySelector("[data-change-draft]");
     if (draft?.value.trim()) commitDraftChange(panel);
@@ -7690,7 +7696,7 @@
     saveChanges();
     paintChangesFields(panel);
     const dialog = ensureChangesDialog();
-    changesList.innerHTML = recentChanges.length ? `<ul class="changes-list">${recentChanges.map((change) => `<li><span class="change-check" data-lottie="check-in-reveal" data-lottie-play="once" aria-hidden="true"></span><span>${esc(change)}</span></li>`).join("")}</ul>` : `<p class="changes-empty">\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05D6\u05E0\u05D5 \u05E9\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD.</p>`;
+    changesList.innerHTML = recentChanges.length ? `<ul class="changes-list">${recentChanges.map((change) => `<li><span class="change-check" data-lottie="check-in-reveal" data-lottie-play="once" aria-hidden="true"></span><span class="change-text">${changeTextMarkup(change)}</span></li>`).join("")}</ul>` : `<p class="changes-empty">\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05D6\u05E0\u05D5 \u05E9\u05D9\u05E0\u05D5\u05D9\u05D9\u05DD.</p>`;
     mountLottieIcons(dialog);
     changesTrigger = panel.querySelector("[data-changes-show]");
     if (!dialog.open) dialog.showModal();
@@ -9376,7 +9382,7 @@
           <img class="pay-cards" src="assets/images/payment-methods.png" alt="\u05DB\u05E8\u05D8\u05D9\u05E1\u05D9\u05DD \u05E0\u05EA\u05DE\u05DB\u05D9\u05DD: Visa, CB, American Express, Maestro, Mastercard, PayPal" width="282" height="25">
           <div class="pay-box">
             <div class="pay-tabs" role="tablist" aria-label="\u05E1\u05D5\u05D2 \u05DC\u05E7\u05D5\u05D7">
-              ${payPrograms.map(([id, label]) => `<button type="button" role="tab" id="pay-tab-${id}" aria-controls="pay-panel" aria-selected="${id === program}" tabindex="${id === program ? "0" : "-1"}" data-pay-tab="${id}">${label}</button>`).join("")}
+              ${payPrograms.map(([id, label]) => `<button type="button" role="tab" id="pay-tab-${id}" aria-controls="pay-panel" aria-selected="${id === program}" tabindex="${id === program ? "0" : "-1"}" data-pay-tab="${id}">${id === "ashmoret" ? `<img class="pay-tab-icon" src="assets/images/brand/ashmoret-icon.png" alt="" width="170" height="150">` : ""}${label}</button>`).join("")}
             </div>
             <div class="hyp-frame" id="pay-panel" role="tabpanel" aria-labelledby="pay-tab-${program}">
               <input type="hidden" name="cardProgram" value="${program}" data-pay-program>
@@ -10838,20 +10844,42 @@
     </form>
   `));
   }
+  var statusIcons = {
+    done: icon2(`<circle cx="12" cy="12" r="8.5"></circle><path d="m8.6 12.3 2.3 2.3 4.5-4.9"></path>`),
+    progress: icon2(`<path d="M2.5 6.5h11v9.5h-11z"></path><path d="M13.5 9.5h4.1l3.4 3.6V16h-7.5"></path><path d="M15.5 9.5v3.6H21"></path><circle cx="6" cy="17.8" r="1.7"></circle><circle cx="17" cy="17.8" r="1.7"></circle>`),
+    cancelled: icon2(`<circle cx="12" cy="12" r="8.5"></circle><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"></path>`)
+  };
+  function orderKind(order) {
+    if (order.timeline?.cancelled || order.status === "\u05D1\u05D5\u05D8\u05DC\u05D4") return "cancelled";
+    if (order.timeline?.delivered || order.status === "\u05E0\u05DE\u05E1\u05E8\u05D4" || order.status === "\u05D4\u05D5\u05E9\u05DC\u05DE\u05D4") return "done";
+    return "progress";
+  }
+  var ordersFilter = "";
+  var ordersFilterOptions = [["done", "\u05D4\u05D5\u05E9\u05DC\u05DE\u05D5"], ["progress", "\u05D1\u05EA\u05D4\u05DC\u05D9\u05DA"], ["cancelled", "\u05D1\u05D5\u05D8\u05DC\u05D5"]];
   function renderOrders() {
-    const rows2 = demoOrders.map((order) => `<li class="order-card">
+    const visible = ordersFilter ? demoOrders.filter((order) => orderKind(order) === ordersFilter) : demoOrders;
+    const filter = `<div class="orders-filter" role="group" aria-label="\u05E1\u05D9\u05E0\u05D5\u05DF \u05D4\u05D6\u05DE\u05E0\u05D5\u05EA \u05DC\u05E4\u05D9 \u05E1\u05D8\u05D8\u05D5\u05E1">
+    <button type="button" class="orders-filter-chip is-all" data-orders-filter="" aria-pressed="${ordersFilter === ""}"><span class="orders-filter-icon" aria-hidden="true">${icons.orders}</span>\u05DB\u05DC \u05D4\u05D4\u05D6\u05DE\u05E0\u05D5\u05EA</button>
+    ${ordersFilterOptions.map(([kind, label]) => `<button type="button" class="orders-filter-chip is-${kind}" data-orders-filter="${kind}" aria-pressed="${ordersFilter === kind}"><span class="orders-filter-icon" aria-hidden="true">${statusIcons[kind]}</span>${label}</button>`).join("")}
+  </div>`;
+    const rows2 = visible.map((order) => {
+      const kind = orderKind(order);
+      return `<li class="order-card order-list-card">
+      <span class="order-status-badge is-${kind}" aria-hidden="true">${statusIcons[kind]}</span>
       <div class="flex items-center justify-between gap-3">
         <span>
           <a class="font-bold" href="#/orders/${esc(order.id)}" dir="ltr">${esc(order.id)}</a>
           <span class="mt-1 block text-sm text-muted">${esc(when(order.createdAt))} \xB7 ${esc(order.status)}</span>
         </span>
-        <span class="font-bold">${money(order.total)}</span>
+        <span class="font-bold order-price-tag">${money(order.total)}</span>
       </div>
       ${orderStatus(order)}
-    </li>`).join("");
+    </li>`;
+    }).join("");
     return frame("orders", "\u05D4\u05D4\u05D6\u05DE\u05E0\u05D5\u05EA \u05E9\u05DC\u05D9", page("\u05D4\u05D4\u05D6\u05DE\u05E0\u05D5\u05EA \u05E9\u05DC\u05D9", `
     <p class="mt-3 text-muted">\u05E9\u05DC\u05D5\u05E9 \u05D4\u05D6\u05DE\u05E0\u05D5\u05EA \u05E7\u05D1\u05D5\u05E2\u05D5\u05EA \u05DC\u05D4\u05D3\u05D2\u05DE\u05D4. \u05D0\u05D9\u05E9\u05D5\u05E8 \u05E9\u05E0\u05D5\u05E6\u05E8 \u05D1\u05E7\u05D5\u05E4\u05D4 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05DE\u05E1\u05DA \u05D4\u05D0\u05D9\u05E9\u05D5\u05E8 \u05E9\u05DC\u05D5.</p>
-    <ul class="mt-4 grid gap-4">${rows2}</ul>
+    ${filter}
+    ${visible.length ? `<ul class="mt-4 grid gap-4">${rows2}</ul>` : `<p class="mt-4 text-muted">\u05D0\u05D9\u05DF \u05D4\u05D6\u05DE\u05E0\u05D5\u05EA \u05D1\u05E1\u05D8\u05D8\u05D5\u05E1 \u05D4\u05D6\u05D4.</p>`}
   `));
   }
   function renderOrderDetail(id) {
@@ -10880,6 +10908,13 @@
   `));
   }
   function bindAccount(rerender) {
+    document.addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-orders-filter]");
+      if (!chip) return;
+      const kind = chip.dataset.ordersFilter;
+      ordersFilter = kind && ordersFilter === kind ? "" : kind;
+      rerender({ focus: false });
+    });
     document.addEventListener("submit", (event) => {
       const form = event.target;
       if (form.id !== "profile-form") return;
