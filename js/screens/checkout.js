@@ -187,7 +187,7 @@ export function renderCheckout(errors = {}, values = {}) {
           <img class="pay-cards" src="assets/images/payment-methods.png" alt="כרטיסים נתמכים: Visa, CB, American Express, Maestro, Mastercard, PayPal" width="282" height="25">
           <div class="pay-box">
             <div class="pay-tabs" role="tablist" aria-label="סוג לקוח">
-              ${payPrograms.map(([id, label]) => `<button type="button" role="tab" id="pay-tab-${id}" aria-controls="pay-panel" aria-selected="${id === program}" tabindex="${id === program ? "0" : "-1"}" data-pay-tab="${id}">${label}</button>`).join("")}
+              ${payPrograms.map(([id, label]) => `<button type="button" role="tab" id="pay-tab-${id}" aria-controls="pay-panel" aria-selected="${id === program}" tabindex="${id === program ? "0" : "-1"}" data-pay-tab="${id}">${id === "ashmoret" ? `<img class="pay-tab-icon" src="assets/images/brand/ashmoret-icon.png" alt="" width="170" height="150">` : ""}${label}</button>`).join("")}
             </div>
             <div class="hyp-frame" id="pay-panel" role="tabpanel" aria-labelledby="pay-tab-${program}">
               <input type="hidden" name="cardProgram" value="${program}" data-pay-program>

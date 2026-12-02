@@ -249,7 +249,7 @@ function ensureChangesDialog() {
       <button class="auth-close" type="button" data-changes-close aria-label="סגירת הפופאפ">×</button>
     </div>
     <div data-changes-list></div>
-    <button class="btn mt-5" type="button" data-changes-close>סגירה</button>`;
+    <button class="btn mt-5 changes-close-btn" type="button" data-changes-close>סגירה</button>`;
   changesList = changesDialog.querySelector("[data-changes-list]");
   changesDialog.addEventListener("click", (event) => {
     if (event.target === changesDialog || event.target.closest("[data-changes-close]")) changesDialog.close();
@@ -262,6 +262,13 @@ function ensureChangesDialog() {
   return changesDialog;
 }
 
+function changeTextMarkup(change) {
+  const words = change.trim().split(/\s+/);
+  const head = words.slice(0, 2).join(" ");
+  const tail = words.slice(2).join(" ");
+  return tail ? `<strong>${esc(head)}</strong> ${esc(tail)}` : `<strong>${esc(head)}</strong>`;
+}
+
 function showChangesPopup(panel) {
   const draft = panel.querySelector("[data-change-draft]");
   if (draft?.value.trim()) commitDraftChange(panel);
@@ -270,7 +277,7 @@ function showChangesPopup(panel) {
   paintChangesFields(panel);
   const dialog = ensureChangesDialog();
   changesList.innerHTML = recentChanges.length
-    ? `<ul class="changes-list">${recentChanges.map((change) => `<li><span class="change-check" data-lottie="check-in-reveal" data-lottie-play="once" aria-hidden="true"></span><span>${esc(change)}</span></li>`).join("")}</ul>`
+    ? `<ul class="changes-list">${recentChanges.map((change) => `<li><span class="change-check" data-lottie="check-in-reveal" data-lottie-play="once" aria-hidden="true"></span><span class="change-text">${changeTextMarkup(change)}</span></li>`).join("")}</ul>`
     : `<p class="changes-empty">עדיין לא הוזנו שינויים.</p>`;
   mountLottieIcons(dialog);
   changesTrigger = panel.querySelector("[data-changes-show]");

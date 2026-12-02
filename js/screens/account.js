@@ -161,20 +161,45 @@ export function renderAccountDetails() {
   `));
 }
 
+const statusIcons = {
+  done: icon(`<circle cx="12" cy="12" r="8.5"></circle><path d="m8.6 12.3 2.3 2.3 4.5-4.9"></path>`),
+  progress: icon(`<path d="M2.5 6.5h11v9.5h-11z"></path><path d="M13.5 9.5h4.1l3.4 3.6V16h-7.5"></path><path d="M15.5 9.5v3.6H21"></path><circle cx="6" cy="17.8" r="1.7"></circle><circle cx="17" cy="17.8" r="1.7"></circle>`),
+  cancelled: icon(`<circle cx="12" cy="12" r="8.5"></circle><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"></path>`),
+};
+
+function orderKind(order) {
+  if (order.timeline?.cancelled || order.status === "בוטלה") return "cancelled";
+  if (order.timeline?.delivered || order.status === "נמסרה" || order.status === "הושלמה") return "done";
+  return "progress";
+}
+
+let ordersFilter = "";
+const ordersFilterOptions = [["done", "הושלמו"], ["progress", "בתהליך"], ["cancelled", "בוטלו"]];
+
 export function renderOrders() {
-  const rows = demoOrders.map((order) => `<li class="order-card">
+  const visible = ordersFilter ? demoOrders.filter((order) => orderKind(order) === ordersFilter) : demoOrders;
+  const filter = `<div class="orders-filter" role="group" aria-label="סינון הזמנות לפי סטטוס">
+    <button type="button" class="orders-filter-chip is-all" data-orders-filter="" aria-pressed="${ordersFilter === ""}"><span class="orders-filter-icon" aria-hidden="true">${icons.orders}</span>כל ההזמנות</button>
+    ${ordersFilterOptions.map(([kind, label]) => `<button type="button" class="orders-filter-chip is-${kind}" data-orders-filter="${kind}" aria-pressed="${ordersFilter === kind}"><span class="orders-filter-icon" aria-hidden="true">${statusIcons[kind]}</span>${label}</button>`).join("")}
+  </div>`;
+  const rows = visible.map((order) => {
+    const kind = orderKind(order);
+    return `<li class="order-card order-list-card">
+      <span class="order-status-badge is-${kind}" aria-hidden="true">${statusIcons[kind]}</span>
       <div class="flex items-center justify-between gap-3">
         <span>
           <a class="font-bold" href="#/orders/${esc(order.id)}" dir="ltr">${esc(order.id)}</a>
           <span class="mt-1 block text-sm text-muted">${esc(when(order.createdAt))} · ${esc(order.status)}</span>
         </span>
-        <span class="font-bold">${money(order.total)}</span>
+        <span class="font-bold order-price-tag">${money(order.total)}</span>
       </div>
       ${orderStatus(order)}
-    </li>`).join("");
+    </li>`;
+  }).join("");
   return frame("orders", "ההזמנות שלי", page("ההזמנות שלי", `
     <p class="mt-3 text-muted">שלוש הזמנות קבועות להדגמה. אישור שנוצר בקופה נשאר במסך האישור שלו.</p>
-    <ul class="mt-4 grid gap-4">${rows}</ul>
+    ${filter}
+    ${visible.length ? `<ul class="mt-4 grid gap-4">${rows}</ul>` : `<p class="mt-4 text-muted">אין הזמנות בסטטוס הזה.</p>`}
   `));
 }
 
@@ -205,6 +230,13 @@ export function renderOrderDetail(id) {
 }
 
 export function bindAccount(rerender) {
+  document.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-orders-filter]");
+    if (!chip) return;
+    const kind = chip.dataset.ordersFilter;
+    ordersFilter = kind && ordersFilter === kind ? "" : kind;
+    rerender({ focus: false });
+  });
   document.addEventListener("submit", (event) => {
     const form = event.target;
     if (form.id !== "profile-form") return;

@@ -2787,6 +2787,116 @@
     padding: 1.1rem 1.25rem 1.25rem;
   }
 
+  .orders-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .orders-filter-chip {
+    display: inline-flex;
+    min-height: 2.4rem;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    color: var(--color-ink);
+    padding: 0.35rem 0.85rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .orders-filter-chip:hover {
+    border-color: var(--color-ink);
+  }
+
+  .orders-filter-chip.is-all[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    background: var(--color-fill);
+    color: var(--color-ink);
+  }
+
+  .orders-filter-chip.is-done[aria-pressed="true"] {
+    border-color: #1f7a3d;
+    background: rgb(31 122 61 / 0.12);
+    color: #1f7a3d;
+  }
+
+  .orders-filter-chip.is-progress[aria-pressed="true"] {
+    border-color: var(--color-action);
+    background: rgb(125 180 255 / 0.18);
+    color: var(--color-action);
+  }
+
+  .orders-filter-chip.is-cancelled[aria-pressed="true"] {
+    border-color: #c9230d;
+    background: rgb(201 35 13 / 0.08);
+    color: #c9230d;
+  }
+
+  .orders-filter-icon {
+    display: grid;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: 0 0 auto;
+    place-items: center;
+  }
+
+  .orders-filter-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .order-list-card {
+    position: relative;
+    padding-top: 1.7rem;
+  }
+
+  .order-status-badge {
+    position: absolute;
+    top: -0.85rem;
+    inset-inline-start: -0.3rem;
+    display: grid;
+    width: 2.35rem;
+    height: 2.35rem;
+    place-items: center;
+    border: 2px solid var(--color-white);
+    border-radius: var(--radius-pill);
+    color: var(--color-white);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .order-status-badge svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .order-status-badge.is-done {
+    background: #1f7a3d;
+  }
+
+  .order-status-badge.is-progress {
+    background: var(--color-action);
+  }
+
+  .order-status-badge.is-cancelled {
+    background: #c9230d;
+  }
+
+  .order-price-tag {
+    flex: 0 0 auto;
+    margin-inline-end: -1.3rem;
+    border-radius: 0 999px 999px 0;
+    background: var(--color-sale, #fff055);
+    color: var(--color-sale-ink, var(--color-ink));
+    padding: 0.35rem 0.9rem 0.35rem 1rem;
+    box-shadow: 0 2px 7px rgb(0 0 0 / 0.18);
+  }
+
   .order-status-summary {
     margin-top: 1rem;
     font-size: 0.9rem;
@@ -2855,6 +2965,30 @@
   .order-step.is-current .order-step-icon {
     outline: 6px solid var(--color-line);
     outline-offset: 0;
+    animation: order-current-pulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes order-current-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(125 180 255 / 0.45);
+      transform: scale(1);
+    }
+
+    50% {
+      box-shadow: 0 0 0 7px rgb(125 180 255 / 0.14);
+      transform: scale(1.045);
+    }
+
+    100% {
+      box-shadow: 0 0 0 13px rgb(125 180 255 / 0);
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .order-step.is-current .order-step-icon {
+      animation: none;
+    }
   }
 
   .order-step-label {
@@ -3379,6 +3513,7 @@
     gap: 0.55rem;
     margin: 1rem 0 0;
     padding: 0;
+    font-size: 1.1rem;
     line-height: 1.45;
     list-style: none;
   }
@@ -3401,9 +3536,42 @@
     height: 100% !important;
   }
 
+  .changes-list .change-text {
+    background-image: linear-gradient(102deg,
+      rgb(255 240 85 / 0) 0%,
+      rgb(255 240 85 / 0.9) 2.5%,
+      rgb(255 229 64 / 0.65) 48%,
+      rgb(255 240 85 / 0.85) 96%,
+      rgb(255 240 85 / 0) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 58%;
+    background-position: 0 74%;
+    padding-inline: 0.2rem;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .changes-list li:nth-child(even) .change-text {
+    background-image: linear-gradient(97deg,
+      rgb(255 240 85 / 0) 0%,
+      rgb(255 236 92 / 0.85) 3%,
+      rgb(255 240 85 / 0.6) 52%,
+      rgb(255 233 70 / 0.88) 97%,
+      rgb(255 240 85 / 0) 100%);
+    background-size: 100% 52%;
+    background-position: 0 80%;
+  }
+
   .changes-empty {
     margin-top: 1rem;
     color: var(--color-muted);
+  }
+
+  .changes-dialog .changes-close-btn {
+    display: flex;
+    width: fit-content;
+    margin-inline: auto;
+    padding-inline: 2rem;
   }
 
   .theme-warn {
@@ -7586,7 +7754,11 @@
   }
 
   .pay-tabs button {
+    display: inline-flex;
     min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     margin-bottom: -1px;
     border: 1px solid transparent;
     border-bottom: 0;
@@ -7600,6 +7772,12 @@
     line-height: 1.25;
     text-wrap: balance;
     cursor: pointer;
+  }
+
+  .pay-tab-icon {
+    width: 1.15rem;
+    height: auto;
+    flex: 0 0 auto;
   }
 
   .pay-tabs button:hover {
