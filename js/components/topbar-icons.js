@@ -7,6 +7,7 @@ import boxDamage from "../../assets/animations/box-damage.json";
 import boxRecycle from "../../assets/animations/box-recycle.json";
 import chatQuestion from "../../assets/animations/chat-question.json";
 import checkCircle from "../../assets/animations/check-circle.json";
+import checkInReveal from "../../assets/animations/check-in-reveal.json";
 
 const animations = {
   "truck-delivery": truckDelivery,
@@ -17,6 +18,7 @@ const animations = {
   "box-recycle": boxRecycle,
   "chat-question": chatQuestion,
   "check-circle": checkCircle,
+  "check-in-reveal": checkInReveal,
 };
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let live = [];

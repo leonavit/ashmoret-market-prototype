@@ -1,6 +1,9 @@
 import { adSlots } from "./ad-slots.js";
+import { mountLottieIcons } from "./topbar-icons.js";
+import { esc } from "../lib/format.js";
 
 const KEY = "ashmoret-theme";
+const CHANGES_KEY = "ashmoret-recent-changes";
 const REV = 25;
 const adKey = (id) => `ad-${id}`;
 const adDefaults = { ...Object.fromEntries(adSlots.map((slot) => [adKey(slot.id), slot.enabled])), adTimers: false };
@@ -34,6 +37,7 @@ const groupIcons = {
   wideHeader: groupIcon(`<path d="M3 12h18"></path><path d="m7 8-4 4 4 4M17 8l4 4-4 4"></path>`),
   listingHero: groupIcon(`<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 8h8M6 12h12M9 16h6"></path>`),
   adLayout: groupIcon(`<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 7h18M7 17h10"></path><path d="M15 11h3v3h-3z"></path>`),
+  recentChanges: groupIcon(`<circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 1.8"></path>`),
 };
 
 const groups = [
@@ -91,6 +95,7 @@ const groups = [
       ["v1", "V1", `כהה <bdi dir="ltr">#282B4A</bdi>, בהיר <bdi dir="ltr">#EEEBDA</bdi> ולבן.`, ["#282B4A", "#EEEBDA", "#fff"]],
       ["v2", "V2", `כהה <bdi dir="ltr">#00357B</bdi>, בהיר <bdi dir="ltr">#EEEBDA</bdi> ולבן.`, ["#00357B", "#EEEBDA", "#fff"]],
       ["v3", "V3 · ספר מותג · ברירת מחדל", `כחול <bdi dir="ltr">#237DFF</bdi>, מנטה <bdi dir="ltr">#78F5C8</bdi>, ורוד <bdi dir="ltr">#FF9BC8</bdi>, צהוב <bdi dir="ltr">#FFF055</bdi> ואפור <bdi dir="ltr">#23233A</bdi>.`, ["#237DFF", "#78F5C8", "#FF9BC8", "#FFF055", "#23233A"]],
+      ["v4", "V4", `סגול <bdi dir="ltr">#293896</bdi>, מנטה <bdi dir="ltr">#78F5C8</bdi>, ורוד <bdi dir="ltr">#FF9BC8</bdi>, צהוב <bdi dir="ltr">#FFF055</bdi> ואפור <bdi dir="ltr">#23233A</bdi>.`, ["#293896", "#78F5C8", "#FF9BC8", "#FFF055", "#23233A"]],
     ],
   },
   {
@@ -152,7 +157,7 @@ function load() {
       railCols: saved.rev >= 12 && ["5", "6"].includes(saved.railCols) ? saved.railCols : defaults.railCols,
       listingCols: saved.rev >= 13 && ["5", "6"].includes(saved.listingCols) ? saved.listingCols : defaults.listingCols,
       suppliers: defaults.suppliers,
-      palette: saved.rev >= 25 && ["grey", "v1", "v2", "v3"].includes(saved.palette) ? saved.palette : defaults.palette,
+      palette: saved.rev >= 25 && ["grey", "v1", "v2", "v3", "v4"].includes(saved.palette) ? saved.palette : defaults.palette,
       logo: saved.rev >= 25 && ["v1", "v6", "v7", "v8", "v9"].includes(saved.logo) ? saved.logo : defaults.logo,
       wideHeader: defaults.wideHeader,
       listingCenter: saved.rev >= 10 && saved.listingCenter === false ? false : defaults.listingCenter,
@@ -169,6 +174,108 @@ function save() {
   } catch {
     /* storage unavailable */
   }
+}
+
+function loadChanges() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHANGES_KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter((item) => typeof item === "string" && item.trim()).map((item) => item.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+let recentChanges = loadChanges();
+
+function saveChanges() {
+  try {
+    localStorage.setItem(CHANGES_KEY, JSON.stringify(recentChanges));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function changesFieldsMarkup() {
+  const saved = recentChanges.map((change, index) => `<div class="theme-change-row">
+    <input type="text" class="theme-change-input" data-change-input="${index}" value="${esc(change)}" aria-label="שינוי ${index + 1}">
+    <button type="button" class="theme-change-remove" data-change-remove="${index}" aria-label="הסרת השינוי ${index + 1}">×</button>
+  </div>`).join("");
+  return `${saved}<div class="theme-change-row is-draft">
+    <input type="text" class="theme-change-input" data-change-draft placeholder="כתיבת שינוי…" aria-label="כתיבת שינוי חדש">
+    <button type="button" class="theme-change-add" data-change-add>+ הוספה</button>
+  </div>`;
+}
+
+function changesGroupMarkup(num) {
+  return `<fieldset class="theme-group theme-changes">
+    <legend><span class="theme-group-num" aria-hidden="true">${num}</span><span class="theme-legend-icon">${groupIcons.recentChanges}</span>שינויים אחרונים</legend>
+    <p class="theme-note">כותבים שינוי ולוחצים «+ הוספה». אחרי כל הוספה נפתח שדה נוסף מתחת.</p>
+    <div class="theme-changes-fields" data-changes-fields>${changesFieldsMarkup()}</div>
+    <button class="btn theme-action" type="button" data-changes-show>הצג פופאפ</button>
+  </fieldset>`;
+}
+
+function paintChangesFields(panel, focusDraft = false) {
+  const box = panel.querySelector("[data-changes-fields]");
+  if (!box) return;
+  box.innerHTML = changesFieldsMarkup();
+  if (focusDraft) box.querySelector("[data-change-draft]")?.focus();
+}
+
+function commitDraftChange(panel) {
+  const draft = panel.querySelector("[data-change-draft]");
+  const value = draft?.value.trim();
+  if (!value) {
+    draft?.focus();
+    return false;
+  }
+  recentChanges.push(value);
+  saveChanges();
+  paintChangesFields(panel, true);
+  return true;
+}
+
+let changesDialog = null;
+let changesList = null;
+let changesTrigger = null;
+
+function ensureChangesDialog() {
+  if (changesDialog) return changesDialog;
+  changesDialog = document.createElement("dialog");
+  changesDialog.className = "auth-dialog changes-dialog";
+  changesDialog.setAttribute("aria-labelledby", "changes-dialog-title");
+  changesDialog.innerHTML = `<div class="auth-dialog-bar">
+      <h2 id="changes-dialog-title" class="text-xl font-extrabold">שינויים אחרונים שבוצעו באתר</h2>
+      <button class="auth-close" type="button" data-changes-close aria-label="סגירת הפופאפ">×</button>
+    </div>
+    <div data-changes-list></div>
+    <button class="btn mt-5" type="button" data-changes-close>סגירה</button>`;
+  changesList = changesDialog.querySelector("[data-changes-list]");
+  changesDialog.addEventListener("click", (event) => {
+    if (event.target === changesDialog || event.target.closest("[data-changes-close]")) changesDialog.close();
+  });
+  changesDialog.addEventListener("close", () => {
+    changesTrigger?.focus?.();
+    changesTrigger = null;
+  });
+  document.body.appendChild(changesDialog);
+  return changesDialog;
+}
+
+function showChangesPopup(panel) {
+  const draft = panel.querySelector("[data-change-draft]");
+  if (draft?.value.trim()) commitDraftChange(panel);
+  recentChanges = recentChanges.map((change) => change.trim()).filter(Boolean);
+  saveChanges();
+  paintChangesFields(panel);
+  const dialog = ensureChangesDialog();
+  changesList.innerHTML = recentChanges.length
+    ? `<ul class="changes-list">${recentChanges.map((change) => `<li><span class="change-check" data-lottie="check-in-reveal" data-lottie-play="once" aria-hidden="true"></span><span>${esc(change)}</span></li>`).join("")}</ul>`
+    : `<p class="changes-empty">עדיין לא הוזנו שינויים.</p>`;
+  mountLottieIcons(dialog);
+  changesTrigger = panel.querySelector("[data-changes-show]");
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector("[data-changes-close]")?.focus();
 }
 
 export function getTheme() {
@@ -269,6 +376,7 @@ function panelMarkup() {
       ${group.note ? `<p class="theme-note">${group.note}</p>` : ""}
       ${group.link ? `<p class="theme-note"><a class="theme-link" href="${group.link[0]}" target="_blank" rel="noopener noreferrer">${group.link[1]}</a></p>` : ""}
     </fieldset>`).join("")}
+    ${changesGroupMarkup(groups.length + 1)}
     <button class="btn btn-line theme-reset" type="button" data-theme-reset>איפוס לברירת מחדל</button>
   </div>`;
 }
@@ -371,12 +479,42 @@ export function bindThemeOptions({ heroChange, suppliersChange, adsChange, adsRe
     const toggle = event.target.closest("[data-theme-toggle]");
     if (toggle) setOption(toggle.name, toggle.checked, panel);
   });
+  panel.addEventListener("click", (event) => {
+    if (event.target.closest("[data-change-add]")) {
+      commitDraftChange(panel);
+      return;
+    }
+    const remove = event.target.closest("[data-change-remove]");
+    if (remove) {
+      recentChanges.splice(Number(remove.dataset.changeRemove), 1);
+      saveChanges();
+      paintChangesFields(panel, true);
+      return;
+    }
+    if (event.target.closest("[data-changes-show]")) showChangesPopup(panel);
+  });
+  panel.addEventListener("input", (event) => {
+    const input = event.target.closest("[data-change-input]");
+    if (!input) return;
+    recentChanges[Number(input.dataset.changeInput)] = input.value;
+    saveChanges();
+  });
+  panel.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    if (event.target.closest("[data-change-draft]")) {
+      event.preventDefault();
+      commitDraftChange(panel);
+    } else if (event.target.closest("[data-change-input]")) {
+      event.preventDefault();
+      panel.querySelector("[data-change-draft]")?.focus();
+    }
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && panel.classList.contains("is-open")) toggle(false);
   });
   document.addEventListener("pointerdown", (event) => {
     if (!panel.classList.contains("is-open")) return;
-    if (panel.contains(event.target) || gear.contains(event.target)) return;
+    if (panel.contains(event.target) || gear.contains(event.target) || event.target.closest(".changes-dialog")) return;
     panel.classList.remove("is-open");
     panel.inert = true;
     gear.setAttribute("aria-expanded", "false");
